@@ -1,0 +1,5 @@
+(function(){"use strict";function l(s,t){if(Object.is(s,t))return!0;if(typeof s!=typeof t||s===null||t===null||typeof s!="object"||Array.isArray(s)!==Array.isArray(t))return!1;const e=s,c=t,u=Object.keys(e),i=Object.keys(c);return u.length!==i.length?!1:i.every(a=>Object.prototype.hasOwnProperty.call(e,a)&&l(e[a],c[a]))}function o(s){if(typeof s=="string")return s;try{return JSON.stringify(s)}catch{return String(s)}}self.onmessage=async s=>{const t=[],e=[],c=async(r,n)=>{try{await n(),t.push({name:r,passed:!0})}catch(f){t.push({name:r,passed:!1,error:f instanceof Error?f.message:String(f)})}},u=(r,n="Expected condition to be true")=>{if(!r)throw new Error(n)},i=(r,n)=>{if(!l(r,n))throw new Error(`Expected ${o(n)}, received ${o(r)}`)},a={log:(...r)=>e.push(r.map(o).join(" ")),warn:(...r)=>e.push(r.map(o).join(" ")),error:(...r)=>e.push(r.map(o).join(" "))};try{const n=await new Function("test","assert","assertEqual","console","results",`"use strict";
+return (async () => {
+${s.data.code}
+${s.data.testCode}
+})();`)(c,u,i,a,t);self.postMessage({results:n??t,logs:e})}catch(r){self.postMessage({results:t,logs:e,fatal:r instanceof Error?r.message:String(r)})}}})();
